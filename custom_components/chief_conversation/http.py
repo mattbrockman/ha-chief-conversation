@@ -64,6 +64,7 @@ class ChiefReplyView(HomeAssistantView):
         if not isinstance(rid, str) or not isinstance(text, str):
             return self.json_message("Need id and text", HTTPStatus.BAD_REQUEST)
         store = get_store(self.hass)
-        if store is None or not store.deliver(rid, text):
+        more = isinstance(body, dict) and body.get("more") is True
+        if store is None or not store.deliver(rid, text, more=more):
             return self.json_message("Unknown id", HTTPStatus.NOT_FOUND)
         return self.json({"ok": True})

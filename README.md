@@ -10,7 +10,7 @@ A custom integration that lets Assist (the Voice PE speaker, the HA app) talk to
 5. On the same pipeline turn on "Prefer handling commands locally", so lights, shades and music stay instant and only the rest reaches the chief.
 
 ## How it works
-- Each utterance becomes a pending request. `GET /api/chief_conversation/next?wait=25` (admin token) returns one request or 204. `POST /api/chief_conversation/reply` with `{"id", "text"}` answers it.
-- Assist waits 8 seconds, speaks the reply, else says the answer will be in Telegram. A later reply is announced on the same satellite (`assist_satellite.announce`).
+- Each utterance becomes a pending request. `GET /api/chief_conversation/next?wait=25` (admin token) returns one request or 204. `POST /api/chief_conversation/reply` with `{"id", "text"}` answers it. `{"id", "text", "more": true}` is a first line ("On it, ...") for a longer job: Assist speaks it now and the request stays open for the final answer.
+- Assist waits up to 30 seconds and speaks the reply; past that it says "Still on it. I'll tell you here when it's done." The final answer, after a first line or a wait, is announced on the same satellite (`assist_satellite.announce`).
 - Limits: 4000 bytes in, 3500 characters out, 20 pending. Unclaimed after 120 s or unanswered after 900 s is dropped.
 - No secrets in the integration. Auth is Home Assistant's bearer token, admin users only.

@@ -104,13 +104,22 @@ class RequestStore:
         waiter.cancel()
         return None
 
-    def deliver(self, rid, text):
-        """Hand the answer to the waiter. False for unknown or expired ids."""
+    def deliver(self, rid, text, more=False):
+        """Hand the answer to the waiter. False for unknown or expired ids.
+
+        more=True (0.2.0): a first line ("On it, ...") while the chief keeps working. It is spoken now
+        if Assist is still waiting, and the request stays open: the final answer is announced later.
+        If Assist already stopped waiting, the line is dropped (it has said "still on it")."""
         self._sweep()
         rec = self._reqs.get(rid)
         if rec is None or not isinstance(text, str):
             return False
         text = text[:MAX_REPLY_CHARS]
+        if more:
+            if not rec["late"] and not rec["fut"].done():
+                rec["fut"].set_result(text)
+                rec["late"] = True
+            return True
         if rec["late"]:
             self._drop(rid)
             if self.on_late_reply:
